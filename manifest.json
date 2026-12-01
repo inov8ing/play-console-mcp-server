@@ -1,0 +1,50 @@
+{
+  "manifest_version": "0.3",
+  "name": "play-console-mcp-server",
+  "display_name": "Google Play Console MCP",
+  "version": "1.0.0",
+  "description": "Fast, hardened MCP server for Google Play Console: list apps, atomic releases, closed testing, store listings, offline preflight policy audits, Android Vitals, and user reviews.",
+  "author": {
+    "name": "Play Console MCP Contributors"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "GOOGLE_PLAY_SERVICE_ACCOUNT_KEY": "${user_config.service_account_key}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "play_list_apps", "description": "List accessible Play Console apps and optional tracks" },
+    { "name": "play_get_app_status", "description": "Inspect active releases across tracks" },
+    { "name": "play_release_build", "description": "Upload .aab/.apk and commit or dry-run a track release" },
+    { "name": "play_promote_release", "description": "Promote a release across tracks or adjust rollout %" },
+    { "name": "play_get_closed_testers", "description": "Get Google Groups on a closed testing track" },
+    { "name": "play_manage_closed_testers", "description": "Add, remove, or replace Google Groups on a track" },
+    { "name": "play_get_listings", "description": "Fetch localized store listing metadata" },
+    { "name": "play_update_listing", "description": "Patch localized listing text and upload image assets" },
+    { "name": "play_preflight_audit", "description": "Offline targetSdk, manifest, and permission audit" },
+    { "name": "play_check_vitals", "description": "Query Android Vitals anomalies, crash, and ANR rates" },
+    { "name": "play_list_reviews", "description": "Fetch recent user reviews with pagination" },
+    { "name": "play_reply_review", "description": "Post or update a developer reply to a user review" }
+  ],
+  "user_config": {
+    "service_account_key": {
+      "type": "file",
+      "title": "Google Play Service Account JSON Key",
+      "description": "Path to your Google Cloud Service Account JSON key file with Play Console permissions.",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32", "darwin", "linux"],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "license": "MIT"
+}

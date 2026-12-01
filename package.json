@@ -1,0 +1,40 @@
+{
+  "name": "play-console-mcp-server",
+  "version": "1.0.0",
+  "description": "Fast, security-hardened MCP server for Google Play Console: list apps, atomic releases, closed testing, store listings, offline preflight audits, Android Vitals, and user reviews.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "play-console-mcp-server": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch",
+    "verify": "node dist/verify.js",
+    "setup": "node dist/index.js --setup",
+    "doctor": "node dist/index.js --doctor"
+  },
+  "keywords": [
+    "mcp",
+    "google-play",
+    "play-console",
+    "androidpublisher",
+    "playdeveloperreporting",
+    "android"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@googleapis/androidpublisher": "^42.3.1",
+    "@googleapis/playdeveloperreporting": "^15.0.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
