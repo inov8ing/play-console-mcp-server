@@ -209,7 +209,7 @@ Promotes a build from one track to another (for example `internal` → `alpha` �
 ### Closed Testing Management
 
 #### `play_get_closed_testers`
-Reads the Google Group email lists assigned to a testing track (`alpha`, `beta`, or a custom closed track).
+Reads the Google Group email lists assigned to a testing track (`alpha`, `beta`, or a custom closed track). Assigned groups are not evidence of individual opt-ins, continuous days, tester engagement, or production-access approval. Verify those gates in the Play Console UI.
 - **Annotations:** `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`
 - **Parameters:** `package_name` *(required)*, `track` (default `"alpha"`), `service_account_path`, `response_format`
 
@@ -247,16 +247,17 @@ Patches localized text fields (`title` ≤ 30 chars, `short_description` ≤ 80 
 
 #### `play_preflight_audit`
 Runs a fast offline check on an Android or Flutter project root without calling Google APIs:
-- Validates `targetSdk` against `required_target_sdk` (default `35`) and checks `compileSdk` / `minSdk` / `versionCode` / `versionName` (including `pubspec.yaml`).
+- Validates a statically resolved `targetSdk` against `required_target_sdk` (default `36` for standard mobile new apps and updates) and reports `compileSdk` / `minSdk` / `versionCode` / `versionName` (including `pubspec.yaml` where applicable).
+- The default reflects [Google Play's target API policy](https://support.google.com/googleplay/android-developer/answer/11926878), effective August 31, 2026. Existing-app availability is a separate policy. Wear OS and Android Automotive OS submissions can use `35`; Android TV and Android XR submissions can use `34`. Set an explicit override only for the applicable policy context; the tool does not infer form factor. The compile SDK baseline recommendation is API 36, not a separate Play submission policy threshold.
+- A pass means no errors were found by this static scan; it does not prove the final app bundle, policy compliance, testing eligibility or production-access approval. Resolve dynamic SDK values and verify the actual bundle and Console requirements before submission.
 - Checks `AndroidManifest.xml` for missing `android:exported` on components with `<intent-filter>`, `android:debuggable="true"`, `android:usesCleartextTraffic="true"`, and high-scrutiny restricted permissions (`MANAGE_EXTERNAL_STORAGE`, `REQUEST_INSTALL_PACKAGES`, `QUERY_ALL_PACKAGES`, `ACCESS_BACKGROUND_LOCATION`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `USE_EXACT_ALARM`).
 - Checks `signingConfigs` for an explicit `release` block.
 - **Annotations:** `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`
-- **Parameters:** `project_path` *(required)*, `required_target_sdk` (30–40, default `35`), `response_format`
+- **Parameters:** `project_path` *(required)*, `required_target_sdk` (30–40, default `36`, explicit override for applicable policy contexts), `response_format`
 
 ```json
 {
-  "project_path": "C:/projects/my-flutter-app",
-  "required_target_sdk": 35
+  "project_path": "C:/projects/my-flutter-app"
 }
 ```
 

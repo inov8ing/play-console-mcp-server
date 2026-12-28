@@ -27,7 +27,7 @@ const PreflightAuditSchema = z
       .max(40)
       .default(MIN_RECOMMENDED_TARGET_SDK)
       .describe(
-        `Minimum required Android targetSdk level to validate against (default: ${MIN_RECOMMENDED_TARGET_SDK})`
+        `Target SDK threshold for this offline check (default: ${MIN_RECOMMENDED_TARGET_SDK} for standard mobile submissions). Explicitly override for applicable form-factor or other policy contexts.`
       ),
     response_format: ResponseFormatSchema,
   })
@@ -339,6 +339,7 @@ function auditProject(
     ...(compileSdk !== undefined ? { compileSdk } : {}),
     ...(targetSdk !== undefined ? { targetSdk } : {}),
     ...(minSdk !== undefined ? { minSdk } : {}),
+    requiredTargetSdk,
     permissions,
     passed: errorCount === 0,
     errorCount,
@@ -353,7 +354,7 @@ export function registerPreflightTools(server: McpServer): void {
     {
       title: "Run Offline Play Policy & Target API Preflight Audit",
       description:
-        "Inspects a local Android or Flutter project (build.gradle, AndroidManifest.xml, pubspec.yaml) for targetSdk deadlines, missing android:exported attributes, debuggable flags, and high-scrutiny Google Play permissions before uploading.",
+        "Inspects a local Android or Flutter project (build.gradle, AndroidManifest.xml, pubspec.yaml) for a targetSdk threshold, missing android:exported attributes, debuggable flags, and high-scrutiny Google Play permissions before uploading. This static check does not establish Google Play policy clearance or production access.",
       inputSchema: PreflightAuditSchema,
       annotations: {
         readOnlyHint: true,
@@ -375,7 +376,9 @@ export function registerPreflightTools(server: McpServer): void {
           `- **Package**: \`${report.packageName ?? "unknown"}\``,
           `- **Version**: \`${report.versionName ?? "?"} (${report.versionCode ?? "?"})\``,
           `- **SDKs**: min=${report.minSdk ?? "?"}, target=${report.targetSdk ?? "?"}, compile=${report.compileSdk ?? "?"}`,
+          `- **Target threshold**: API ${report.requiredTargetSdk}`,
           `- **Summary**: ${report.errorCount} error(s), ${report.warningCount} warning(s)`,
+          "- This offline scan does not establish Play policy clearance or production access.",
           "",
           "## Findings",
         ];

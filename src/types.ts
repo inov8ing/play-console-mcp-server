@@ -48,6 +48,7 @@ export interface PreflightAuditReport extends Record<string, unknown> {
   compileSdk?: number;
   targetSdk?: number;
   minSdk?: number;
+  requiredTargetSdk: number;
   permissions: string[];
   passed: boolean;
   errorCount: number;

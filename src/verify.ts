@@ -105,6 +105,7 @@ async function runVerification(): Promise<void> {
         ...process.env,
         GOOGLE_PLAY_SERVICE_ACCOUNT_KEY: "",
         GOOGLE_APPLICATION_CREDENTIALS: "",
+        PLAY_MCP_WORKSPACE_ROOT: tmpDir,
       },
     });
 
@@ -159,6 +160,48 @@ async function runVerification(): Promise<void> {
     assert.equal(structured.passed, false);
     assert.equal(structured.targetSdk, 34);
     assert.equal(structured.errorCount, 2);
+
+    // Preserve the missing-exported regression above, then isolate the SDK gate.
+    const gradleFile = path.join(appDir, "build.gradle.kts");
+    const originalGradle = fs.readFileSync(gradleFile, "utf8");
+    const manifestFile = path.join(manifestDir, "AndroidManifest.xml");
+    fs.writeFileSync(manifestFile, fs.readFileSync(manifestFile, "utf8").replace(
+      '<activity android:name=".MainActivity">',
+      '<activity android:name=".MainActivity" android:exported="true">'
+    ), "utf8");
+
+    const sdkCases = [
+      { target: 35, threshold: undefined, expectedThreshold: 36, passes: false },
+      { target: 36, threshold: undefined, expectedThreshold: 36, passes: true },
+      { target: 35, threshold: 35, expectedThreshold: 35, passes: true },
+      { target: 34, threshold: 34, expectedThreshold: 34, passes: true },
+      { target: 34, threshold: 35, expectedThreshold: 35, passes: false },
+    ];
+    for (const fixture of sdkCases) {
+      fs.writeFileSync(gradleFile, originalGradle
+        .replace("targetSdk = 34", `targetSdk = ${fixture.target}`)
+        .replace("compileSdk = 34", `compileSdk = ${fixture.target}`), "utf8");
+      const result = await client.callTool({
+        name: "play_preflight_audit",
+        arguments: {
+          project_path: tmpDir,
+          ...(fixture.threshold === undefined ? {} : { required_target_sdk: fixture.threshold }),
+          response_format: "json",
+        },
+      });
+      assert.notEqual(result.isError, true);
+      const report = result.structuredContent as {
+        passed: boolean; targetSdk: number; requiredTargetSdk: number;
+        errorCount: number; findings: Array<{ rule: string; severity: string }>;
+      } | undefined;
+      assert.ok(report, "Expected structured report for SDK fixture");
+      assert.equal(report.targetSdk, fixture.target);
+      assert.equal(report.requiredTargetSdk, fixture.expectedThreshold);
+      assert.equal(report.passed, fixture.passes);
+      assert.equal(report.errorCount, fixture.passes ? 0 : 1);
+      assert.ok(report.findings.some(f => f.rule === (fixture.passes ? "target-sdk-ok" : "target-sdk-outdated") && f.severity === (fixture.passes ? "info" : "error")));
+    }
+    console.log("SDK gate: 5 default/override fixtures passed.");
 
     // Ensure play_list_apps fails cleanly with actionable message when unconfigured
     const unauthRes = await client.callTool({

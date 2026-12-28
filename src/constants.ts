@@ -43,5 +43,7 @@ export const IMAGE_TYPES = [
   "wearScreenshots",
 ] as const;
 
-export const MIN_RECOMMENDED_TARGET_SDK = 35;
-export const RECOMMENDED_COMPILE_SDK = 35;
+// Standard mobile new-app/update baseline, effective 2026-08-31.
+// Form-factor exceptions can be audited via required_target_sdk.
+export const MIN_RECOMMENDED_TARGET_SDK = 36;
+export const RECOMMENDED_COMPILE_SDK = 36;
