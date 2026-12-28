@@ -55,7 +55,7 @@ export function registerTesterTools(server: McpServer): void {
     {
       title: "Get Closed Testing Track Testers",
       description:
-        "Retrieves the Google Groups configured as testers for a closed/testing track in Google Play Console.",
+        "Retrieves Google Groups assigned to a testing track. These are access configuration, not opted-in tester counts, continuous test days, or production-access approval; verify those separately in Play Console.",
       inputSchema: GetTestersSchema,
       annotations: {
         readOnlyHint: true,
